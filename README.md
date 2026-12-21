@@ -30,16 +30,16 @@ npm start
 
 Serves both the API and built frontend on [http://localhost:27000](http://localhost:27000).
 
-### Running with PM2 (Dev Auto-Update Mode)
+### Running with PM2 (Single Dev Service with Auto-Update)
 
-PM2 runs both the Vite dev server (port **27000**, with instant HMR for `src/` changes) and the API server (`mediabrowser-api` on port `27001`, watching `server/` for automatic restarts):
+A single PM2 service (`mediabrowser` on port **27000**) runs Express + Vite dev middleware (instant HMR for `src/` changes) and watches `server/` for automatic backend restarts:
 
 ```bash
 npm run pm2:start
 ```
 
 Other PM2 helper scripts:
-- `npm run pm2:restart` — Restart both PM2 processes
-- `npm run pm2:stop` — Stop both PM2 processes
-- `npm run pm2:logs` — Tail logs for both processes
+- `npm run pm2:restart` — Restart `mediabrowser`
+- `npm run pm2:stop` — Stop `mediabrowser`
+- `npm run pm2:logs` — Tail logs for `mediabrowser`
 

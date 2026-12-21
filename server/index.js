@@ -1,6 +1,7 @@
 import express from 'express';
 import fs from 'node:fs';
 import fsp from 'node:fs/promises';
+import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -474,19 +475,32 @@ app.get('/api/media', async (req, res) => {
   }
 });
 
-// Serve production frontend if built
-if (fs.existsSync(DIST_DIR)) {
+const httpServer = http.createServer(app);
+
+// In production, serve built dist/; in development, mount Vite middleware (HMR) on the same port
+if (process.env.NODE_ENV === 'production' && fs.existsSync(DIST_DIR)) {
   app.use(express.static(DIST_DIR));
   app.get('/{*splat}', (_req, res) => {
     res.sendFile(path.join(DIST_DIR, 'index.html'));
   });
+} else {
+  const { createServer: createViteServer } = await import('vite');
+  const vite = await createViteServer({
+    root: ROOT_DIR,
+    server: {
+      middlewareMode: true,
+      hmr: { server: httpServer },
+    },
+    appType: 'spa',
+  });
+  app.use(vite.middlewares);
 }
 
 await initFfmpeg();
 const status = getFfmpegStatus();
 
-app.listen(PORT, '0.0.0.0', () => {
-  console.log(`Media Browser server listening on http://0.0.0.0:${PORT}`);
+httpServer.listen(PORT, '0.0.0.0', () => {
+  console.log(`Media Browser listening on http://0.0.0.0:${PORT} (${process.env.NODE_ENV === 'production' ? 'production' : 'dev + HMR'})`);
   console.log(
     `FFmpeg: ${status.ffmpegAvailable ? 'ready' : 'unavailable'} | FFprobe: ${status.ffprobeAvailable ? 'ready' : 'unavailable'}`,
   );
