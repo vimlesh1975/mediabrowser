@@ -49,7 +49,7 @@ export async function initFfmpeg() {
 
   if (!ffmpegPath) {
     try {
-      await execFileAsync('ffmpeg', ['-version'], { timeout: 3000 });
+      await execFileAsync('ffmpeg', ['-version'], { timeout: 3000, windowsHide: true });
       ffmpegPath = 'ffmpeg';
     } catch {
       ffmpegPath = null;
@@ -58,7 +58,7 @@ export async function initFfmpeg() {
 
   if (!ffprobePath) {
     try {
-      await execFileAsync('ffprobe', ['-version'], { timeout: 3000 });
+      await execFileAsync('ffprobe', ['-version'], { timeout: 3000, windowsHide: true });
       ffprobePath = 'ffprobe';
     } catch {
       ffprobePath = null;
@@ -140,7 +140,7 @@ export async function probeMedia(filePath, stat) {
         '-show_streams',
         filePath,
       ],
-      { timeout: 15000, maxBuffer: 4 * 1024 * 1024 },
+      { timeout: 15000, maxBuffer: 4 * 1024 * 1024, windowsHide: true },
     );
 
     const raw = JSON.parse(stdout);
@@ -262,7 +262,7 @@ export async function getOrCreateThumbnail(filePath, stat, isImage = false) {
           '-f', 'image2',
           tmpOut,
         ],
-        { timeout: 20000 },
+        { timeout: 20000, windowsHide: true },
       );
 
     if (isImage) {
@@ -345,7 +345,7 @@ export async function streamTranscodedMedia(filePath, mediaType, startTimeSec, r
   }
 
   res.setHeader('Cache-Control', 'no-store');
-  const child = spawn(ffmpegPath, args, { stdio: ['ignore', 'pipe', 'pipe'] });
+  const child = spawn(ffmpegPath, args, { stdio: ['ignore', 'pipe', 'pipe'], windowsHide: true });
 
   let stderrBuf = '';
   child.stderr.on('data', (chunk) => {
