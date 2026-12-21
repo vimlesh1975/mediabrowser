@@ -223,7 +223,7 @@ export async function probeMedia(filePath, stat) {
 /**
  * Generate (or return cached) JPEG thumbnail for any video or non-native image (TIFF/TGA/DPX/MXF/ProRes/XDCAM).
  */
-export async function getOrCreateThumbnail(filePath, stat) {
+export async function getOrCreateThumbnail(filePath, stat, isImage = false) {
   await initFfmpeg();
   if (!ffmpegPath) {
     throw new Error('FFmpeg is not available');
@@ -248,7 +248,7 @@ export async function getOrCreateThumbnail(filePath, stat) {
 
   const promise = (async () => {
     const tmpOut = `${thumbPath}.tmp.jpg`;
-    // Try seeking to 1.5s first to avoid black frames; fallback to frame 0 if very short
+    // For videos, seek to 1.5s first to avoid black frames; for images, extract frame 0 directly
     const runExtract = (seekSec) =>
       execFileAsync(
         ffmpegPath,
@@ -265,20 +265,24 @@ export async function getOrCreateThumbnail(filePath, stat) {
         { timeout: 20000 },
       );
 
-    try {
-      await runExtract(1.5);
-    } catch {
+    if (isImage) {
       await runExtract(0);
-    }
-
-    // Verify output exists and is non-empty, else retry at 0
-    try {
-      const outStat = await fsp.stat(tmpOut);
-      if (outStat.size === 0) {
+    } else {
+      try {
+        await runExtract(1.5);
+      } catch {
         await runExtract(0);
       }
-    } catch {
-      await runExtract(0);
+
+      // Verify output exists and is non-empty, else retry at 0
+      try {
+        const outStat = await fsp.stat(tmpOut);
+        if (outStat.size === 0) {
+          await runExtract(0);
+        }
+      } catch {
+        await runExtract(0);
+      }
     }
 
     await fsp.rename(tmpOut, thumbPath);

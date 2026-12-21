@@ -1,4 +1,4 @@
-import { Folder, Film, Music, Image as ImageIcon, Play, Info } from 'lucide-react';
+import { Folder, Film, Music, Image as ImageIcon, Play, Eye, Info } from 'lucide-react';
 import { formatBytes, formatDate, getThumbUrl } from '../api';
 import type { FolderItem, MediaFile } from '../types';
 
@@ -116,9 +116,13 @@ export function GalleryList({
                           onOpenFile(file);
                         }}
                         className="p-1.5 rounded-md text-zinc-300 hover:bg-indigo-500 hover:text-white transition-colors"
-                        title="Open player"
+                        title={file.mediaType === 'image' ? 'View image' : 'Open player'}
                       >
-                        <Play className="w-3.5 h-3.5 fill-current" />
+                        {file.mediaType === 'image' ? (
+                          <Eye className="w-3.5 h-3.5" />
+                        ) : (
+                          <Play className="w-3.5 h-3.5 fill-current" />
+                        )}
                       </button>
                       <button
                         type="button"

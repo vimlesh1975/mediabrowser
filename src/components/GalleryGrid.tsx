@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Folder, Film, Music, Image as ImageIcon, Play, Info } from 'lucide-react';
+import { Folder, Film, Music, Image as ImageIcon, Play, Eye, Info } from 'lucide-react';
 import { formatBytes, getThumbUrl } from '../api';
 import type { FolderItem, MediaFile } from '../types';
 
@@ -133,7 +133,11 @@ export function GalleryGrid({
                   className="p-2.5 rounded-full bg-indigo-500 hover:bg-indigo-400 text-white shadow-lg transition-transform hover:scale-105"
                   title={file.mediaType === 'image' ? 'View image' : 'Play media'}
                 >
-                  <Play className="w-4 h-4 fill-current" />
+                  {file.mediaType === 'image' ? (
+                    <Eye className="w-4 h-4" />
+                  ) : (
+                    <Play className="w-4 h-4 fill-current" />
+                  )}
                 </button>
                 <button
                   type="button"

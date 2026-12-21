@@ -15,6 +15,19 @@ export const IMAGE_MIME = {
   '.tiff': 'image/tiff',
   '.tga': 'image/x-tga',
   '.dpx': 'image/x-dpx',
+  '.exr': 'image/x-exr',
+  '.psd': 'image/vnd.adobe.photoshop',
+  '.heic': 'image/heic',
+  '.heif': 'image/heif',
+  '.jp2': 'image/jp2',
+  '.j2k': 'image/jp2',
+  '.ppm': 'image/x-portable-pixmap',
+  '.pgm': 'image/x-portable-graymap',
+  '.pbm': 'image/x-portable-bitmap',
+  '.dng': 'image/x-adobe-dng',
+  '.cr2': 'image/x-canon-cr2',
+  '.nef': 'image/x-nikon-nef',
+  '.arw': 'image/x-sony-arw',
 };
 
 export const VIDEO_MIME = {

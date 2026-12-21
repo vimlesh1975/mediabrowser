@@ -378,7 +378,7 @@ app.get('/api/thumb', async (req, res) => {
       return;
     }
 
-    const thumbPath = await getOrCreateThumbnail(targetPath, stat);
+    const thumbPath = await getOrCreateThumbnail(targetPath, stat, media.mediaType === 'image');
     res.setHeader('Content-Type', 'image/jpeg');
     res.setHeader('Cache-Control', 'public, max-age=86400');
     fs.createReadStream(thumbPath).pipe(res);
