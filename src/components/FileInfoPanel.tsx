@@ -12,6 +12,7 @@ import {
   Cpu,
   Volume2,
   Tag,
+  Download,
 } from 'lucide-react';
 import {
   fetchFileInfo,
@@ -19,6 +20,7 @@ import {
   formatBytes,
   formatDate,
   formatDuration,
+  getDownloadUrl,
   getThumbUrl,
 } from '../api';
 import type { FileInfoResponse, MediaFile } from '../types';
@@ -172,6 +174,14 @@ export function FileInfoPanel({ file, onClose, onPlay, embedded = false }: FileI
         {/* Filename & Badges */}
         <div>
           <h3 className="text-sm font-semibold text-zinc-100 break-all leading-snug">{file.name}</h3>
+          <a
+            href={getDownloadUrl(file.path)}
+            download={file.name}
+            className="mt-2.5 w-full inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-500/20 hover:bg-indigo-500/30 text-indigo-200 border border-indigo-500/40 text-xs font-medium transition-colors"
+          >
+            <Download className="w-3.5 h-3.5" />
+            Download Original
+          </a>
           <div className="flex flex-wrap items-center gap-1.5 mt-2">
             <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-zinc-800 text-zinc-300 text-[11px] font-mono uppercase">
               {file.mediaType === 'video' ? (

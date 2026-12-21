@@ -1,5 +1,5 @@
-import { Folder, Film, Music, Image as ImageIcon, Play, Eye, Info } from 'lucide-react';
-import { formatBytes, formatDate, getThumbUrl } from '../api';
+import { Folder, Film, Music, Image as ImageIcon, Play, Eye, Info, Download } from 'lucide-react';
+import { formatBytes, formatDate, getDownloadUrl, getThumbUrl } from '../api';
 import type { FolderItem, MediaFile } from '../types';
 
 interface GalleryListProps {
@@ -31,7 +31,7 @@ export function GalleryList({
               <th className="py-2.5 px-3 font-semibold w-28">Type</th>
               <th className="py-2.5 px-3 font-semibold w-28 text-right">Size</th>
               <th className="py-2.5 px-3 font-semibold w-44 hidden md:table-cell">Modified</th>
-              <th className="py-2.5 pl-2 pr-4 font-semibold w-24 text-right">Actions</th>
+              <th className="py-2.5 pl-2 pr-4 font-semibold w-32 text-right">Actions</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-zinc-800/50 text-sm">
@@ -135,6 +135,15 @@ export function GalleryList({
                       >
                         <Info className="w-3.5 h-3.5" />
                       </button>
+                      <a
+                        href={getDownloadUrl(file.path)}
+                        download={file.name}
+                        onClick={(e) => e.stopPropagation()}
+                        className="p-1.5 rounded-md text-zinc-400 hover:bg-zinc-700 hover:text-zinc-100 transition-colors"
+                        title="Download file"
+                      >
+                        <Download className="w-3.5 h-3.5" />
+                      </a>
                     </div>
                   </td>
                 </tr>

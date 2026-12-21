@@ -15,11 +15,13 @@ import {
   Info,
   Loader2,
   Music,
+  Download,
 } from 'lucide-react';
 import {
   fetchFileInfo,
   formatBytes,
   formatDuration,
+  getDownloadUrl,
   getMediaUrl,
   getThumbUrl,
   getTranscodeUrl,
@@ -239,6 +241,15 @@ export function MediaLightbox({
               {zoomed ? <ZoomOut className="w-4 h-4" /> : <ZoomIn className="w-4 h-4" />}
             </button>
           )}
+          <a
+            href={getDownloadUrl(file.path)}
+            download={file.name}
+            className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium text-zinc-300 hover:bg-zinc-800 hover:text-white transition-colors"
+            title="Download original file"
+          >
+            <Download className="w-4 h-4" />
+            <span className="hidden sm:inline">Download</span>
+          </a>
           <button
             type="button"
             onClick={() => setShowInfo((s) => !s)}

@@ -63,6 +63,10 @@ export function getMediaUrl(filePath: string): string {
   return `/api/media?path=${encodeURIComponent(filePath)}`;
 }
 
+export function getDownloadUrl(filePath: string): string {
+  return `/api/media?path=${encodeURIComponent(filePath)}&download=1`;
+}
+
 export function getThumbUrl(filePath: string): string {
   return `/api/thumb?path=${encodeURIComponent(filePath)}`;
 }

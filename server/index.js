@@ -439,6 +439,15 @@ app.get('/api/media', async (req, res) => {
     res.setHeader('Accept-Ranges', 'bytes');
     res.setHeader('Cache-Control', 'public, max-age=3600');
 
+    if (req.query.download === '1' || req.query.download === 'true') {
+      const filename = path.basename(targetPath);
+      const safeAscii = filename.replace(/["\\]/g, '_');
+      res.setHeader(
+        'Content-Disposition',
+        `attachment; filename="${safeAscii}"; filename*=UTF-8''${encodeURIComponent(filename)}`,
+      );
+    }
+
     if (range) {
       const match = /^bytes=(\d*)-(\d*)$/.exec(range);
       if (!match) {

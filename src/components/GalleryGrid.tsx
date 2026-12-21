@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { Folder, Film, Music, Image as ImageIcon, Play, Eye, Info } from 'lucide-react';
-import { formatBytes, getThumbUrl } from '../api';
+import { Folder, Film, Music, Image as ImageIcon, Play, Eye, Info, Download } from 'lucide-react';
+import { formatBytes, getDownloadUrl, getThumbUrl } from '../api';
 import type { FolderItem, MediaFile } from '../types';
 
 interface GalleryGridProps {
@@ -150,6 +150,15 @@ export function GalleryGrid({
                 >
                   <Info className="w-4 h-4" />
                 </button>
+                <a
+                  href={getDownloadUrl(file.path)}
+                  download={file.name}
+                  onClick={(e) => e.stopPropagation()}
+                  className="p-2 rounded-full bg-zinc-900/90 hover:bg-zinc-800 text-zinc-200 border border-zinc-700 shadow-lg"
+                  title="Download file"
+                >
+                  <Download className="w-4 h-4" />
+                </a>
               </div>
             </div>
 
