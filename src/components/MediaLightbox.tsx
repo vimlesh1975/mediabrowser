@@ -58,6 +58,8 @@ export function MediaLightbox({
   const [volume, setVolume] = useState(1);
   const [scrubValue, setScrubValue] = useState<number | null>(null);
   const [playError, setPlayError] = useState<string | null>(null);
+  const [hasRenderedFrame, setHasRenderedFrame] = useState(false);
+  const [frozenFrameUrl, setFrozenFrameUrl] = useState<string | null>(null);
 
   const hasPrev = currentIndex > 0;
   const hasNext = currentIndex < files.length - 1;
@@ -71,6 +73,8 @@ export function MediaLightbox({
     setNativeDuration(null);
     setIsPlaying(false);
     setIsBuffering(file.mediaType !== 'image');
+    setHasRenderedFrame(false);
+    setFrozenFrameUrl(null);
     setScrubValue(null);
     setPlayError(null);
     setInfo(null);
@@ -110,7 +114,23 @@ export function MediaLightbox({
         el.currentTime = clamped;
         setMediaTime(clamped);
       } else {
+        // Capture current video frame so seeking doesn't flash a black screen
+        if (el instanceof HTMLVideoElement && el.videoWidth > 0 && el.videoHeight > 0) {
+          try {
+            const canvas = document.createElement('canvas');
+            canvas.width = el.videoWidth;
+            canvas.height = el.videoHeight;
+            const ctx = canvas.getContext('2d');
+            if (ctx) {
+              ctx.drawImage(el, 0, 0, canvas.width, canvas.height);
+              setFrozenFrameUrl(canvas.toDataURL('image/jpeg', 0.82));
+            }
+          } catch {
+            // fallback to thumbnail
+          }
+        }
         // FFmpeg fast input seeking via ?t=<seconds>
+        setHasRenderedFrame(false);
         setIsBuffering(true);
         setSeekOffset(clamped);
         setMediaTime(0);
@@ -288,51 +308,64 @@ export function MediaLightbox({
 
             {file.mediaType === 'video' && (
               <div className="relative w-full h-full flex items-center justify-center">
-                {infoLoading ? (
-                  <div className="flex flex-col items-center gap-3 text-zinc-400">
-                    <Loader2 className="w-8 h-8 animate-spin text-indigo-400" />
-                    <span className="text-sm">Preparing playback...</span>
+                {/* Instant preview frame (cached thumbnail or last frame on seek) prevents any black flash */}
+                {!hasRenderedFrame && (
+                  <img
+                    src={frozenFrameUrl || getThumbUrl(file.path)}
+                    alt={file.name}
+                    className="max-w-full max-h-full object-contain select-none"
+                  />
+                )}
+
+                {!infoLoading && (
+                  <video
+                    key={mediaSrc}
+                    ref={(el) => {
+                      mediaRef.current = el;
+                    }}
+                    src={mediaSrc}
+                    poster={frozenFrameUrl || getThumbUrl(file.path)}
+                    autoPlay
+                    playsInline
+                    onClick={togglePlay}
+                    onPlay={() => setIsPlaying(true)}
+                    onPause={() => setIsPlaying(false)}
+                    onWaiting={() => setIsBuffering(true)}
+                    onLoadedData={() => {
+                      setHasRenderedFrame(true);
+                      setIsBuffering(false);
+                    }}
+                    onCanPlay={() => setIsBuffering(false)}
+                    onPlaying={() => {
+                      setHasRenderedFrame(true);
+                      setIsBuffering(false);
+                    }}
+                    onTimeUpdate={(e) => setMediaTime(e.currentTarget.currentTime)}
+                    onLoadedMetadata={(e) => {
+                      const d = e.currentTarget.duration;
+                      if (Number.isFinite(d) && d > 0) setNativeDuration(d);
+                    }}
+                    onError={() => {
+                      setIsBuffering(false);
+                      setPlayError('Unable to decode this video stream.');
+                    }}
+                    className={`max-w-full max-h-full object-contain cursor-pointer transition-opacity duration-150 ${
+                      hasRenderedFrame ? 'opacity-100' : 'opacity-0 absolute inset-0 m-auto pointer-events-none'
+                    }`}
+                  />
+                )}
+
+                {(infoLoading || isBuffering) && !playError && (
+                  <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+                    <div className="p-3 rounded-full bg-black/60 border border-zinc-700/60 backdrop-blur-sm">
+                      <Loader2 className="w-7 h-7 animate-spin text-indigo-400" />
+                    </div>
                   </div>
-                ) : (
-                  <>
-                    <video
-                      key={mediaSrc}
-                      ref={(el) => {
-                        mediaRef.current = el;
-                      }}
-                      src={mediaSrc}
-                      autoPlay
-                      playsInline
-                      onClick={togglePlay}
-                      onPlay={() => setIsPlaying(true)}
-                      onPause={() => setIsPlaying(false)}
-                      onWaiting={() => setIsBuffering(true)}
-                      onCanPlay={() => setIsBuffering(false)}
-                      onPlaying={() => setIsBuffering(false)}
-                      onTimeUpdate={(e) => setMediaTime(e.currentTarget.currentTime)}
-                      onLoadedMetadata={(e) => {
-                        const d = e.currentTarget.duration;
-                        if (Number.isFinite(d) && d > 0) setNativeDuration(d);
-                      }}
-                      onError={() => {
-                        setIsBuffering(false);
-                        setPlayError('Unable to decode this video stream.');
-                      }}
-                      className="max-w-full max-h-full object-contain cursor-pointer"
-                    />
-                    {isBuffering && !playError && (
-                      <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-                        <div className="p-3 rounded-full bg-black/70 border border-zinc-700/60">
-                          <Loader2 className="w-7 h-7 animate-spin text-indigo-400" />
-                        </div>
-                      </div>
-                    )}
-                    {playError && (
-                      <div className="absolute px-4 py-2 rounded-lg bg-rose-950/90 border border-rose-500/40 text-rose-200 text-sm">
-                        {playError}
-                      </div>
-                    )}
-                  </>
+                )}
+                {playError && (
+                  <div className="absolute px-4 py-2 rounded-lg bg-rose-950/90 border border-rose-500/40 text-rose-200 text-sm">
+                    {playError}
+                  </div>
                 )}
               </div>
             )}
