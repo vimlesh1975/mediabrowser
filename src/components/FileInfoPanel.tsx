@@ -305,3 +305,4 @@ export function FileInfoPanel({ file, onClose, onPlay, embedded = false }: FileI
     </aside>
   );
 }
+

@@ -142,3 +142,4 @@ export function GalleryList({
     </div>
   );
 }
+

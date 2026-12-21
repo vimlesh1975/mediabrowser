@@ -29,3 +29,16 @@ npm start
 ```
 
 Serves both the API and built frontend on [http://localhost:27000](http://localhost:27000).
+
+### Running with PM2
+
+```bash
+npm run build
+npm run pm2:start
+```
+
+Other PM2 helper scripts:
+- `npm run pm2:restart` — Restart the `mediabrowser` PM2 process
+- `npm run pm2:stop` — Stop the `mediabrowser` PM2 process
+- `npm run pm2:logs` — Tail PM2 logs
+

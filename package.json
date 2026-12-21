@@ -8,7 +8,11 @@
     "build": "tsc -b && vite build",
     "start": "node server/index.js",
     "server": "node --watch server/index.js",
-    "client": "vite"
+    "client": "vite",
+    "pm2:start": "pm2 start ecosystem.config.cjs",
+    "pm2:restart": "pm2 restart ecosystem.config.cjs",
+    "pm2:stop": "pm2 stop mediabrowser",
+    "pm2:logs": "pm2 logs mediabrowser"
   },
   "dependencies": {
     "express": "^5.1.0",
