@@ -485,8 +485,8 @@ if (fs.existsSync(DIST_DIR)) {
 await initFfmpeg();
 const status = getFfmpegStatus();
 
-app.listen(PORT, () => {
-  console.log(`Media Browser server listening on http://localhost:${PORT}`);
+app.listen(PORT, '0.0.0.0', () => {
+  console.log(`Media Browser server listening on http://0.0.0.0:${PORT}`);
   console.log(
     `FFmpeg: ${status.ffmpegAvailable ? 'ready' : 'unavailable'} | FFprobe: ${status.ffprobeAvailable ? 'ready' : 'unavailable'}`,
   );
